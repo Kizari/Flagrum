@@ -122,6 +122,7 @@
         <File Path="libs\vcruntime140_1.dll" />
     </Folder>
     <Folder Name="/src/">
+        <Project Path="src/Flagrum.Experimental/Flagrum.Experimental.csproj" />
         <Project Path="src\Flagrum.Abstractions\Flagrum.Abstractions.csproj">
             <Configuration Solution="Debug|x64" Project="Debug|Any CPU" />
             <Configuration Solution="Debug|x86" Project="Debug|Any CPU" />

@@ -3,7 +3,7 @@
 @using System.Runtime.InteropServices
 @using Flagrum.Abstractions.ModManager
 @using Flagrum.Application.Features.ModManager.Modals
-@implements IModLibrary
+@implements Flagrum.Abstractions.ModManager.IModLibrary
 
 @inject IApplication Application
 @inject IGameLauncher Launcher
@@ -70,9 +70,9 @@
                         <DropdownButtonItem Text="Edit Configuration" OnClick="() => LaunchConfigModal.Open(false)"/>
                     </SplitButton>
                 }
-                
+
                 <CascadingValue TValue="IModLibrary" Value="this">
-                    <PremiumComponent Type="PremiumComponentType.LaunchBarActions"/>
+                    <ExperimentalComponent Type="ExperimentalComponentType.LaunchBarActions"/>
                 </CascadingValue>
             }
         </div>
@@ -177,10 +177,10 @@
     <ExportModal @ref="ExportModal"/>
     <PromptModal @ref="Prompt"/>
     <AlertModal @ref="Alert"/>
-    
+
     @if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
     {
-        <LaunchConfigurationModal @ref="LaunchConfigModal" />
+        <LaunchConfigurationModal @ref="LaunchConfigModal"/>
     }
 
 </CascadingValue>

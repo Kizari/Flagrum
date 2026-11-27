@@ -1,0 +1,77 @@
+﻿@using Flagrum.Abstractions.Archive
+@using Flagrum.Abstractions.ModManager
+@using Flagrum.Abstractions.ModManager.Instructions
+@using Flagrum.Abstractions.ModManager.Project
+@inject IStringLocalizer<EditorInstructionArchiveActions> Localizer
+@inject IModBuildInstructionFactory InstructionFactory
+
+<AutosizeModal @ref="Modal">
+    <HeaderView>
+        <span class="text-grey-300 flex-grow">@Localizer["AddReference"]</span>
+        <span class="material-icons cursor-pointer" @onclick="() => Modal.Close()">cancel</span>
+    </HeaderView>
+    <BodyView>
+        @if (Archives?.Any() == true)
+        {
+            <select class="block input" @bind="Choice">
+                @foreach (var archive in Archives)
+                {
+                    <option value="-1">-- Select an Archive --</option>
+                    <option value="@Archives.IndexOf(archive)">@archive.RelativePath</option>
+                }
+            </select>
+            <Button Text="Add Reference" CssClass="block mt-4" OnClick="OnSubmit"/>
+        }
+        else
+        {
+            <span>You haven't added any other archives to this mod yet.</span>
+        }
+
+    </BodyView>
+</AutosizeModal>
+
+@code
+{
+    [CascadingParameter] public IModEditor ModEditor { get; set; } = null!;
+
+    private AutosizeModal Modal { get; set; } = null!;
+    private List<IFlagrumProjectArchive>? Archives { get; set; }
+    private int Choice { get; set; }
+    private IFlagrumProjectArchive? Archive { get; set; }
+    private EbonyArchiveFileFlags Flags { get; set; }
+
+    public void Open(IFlagrumProject project, IFlagrumProjectArchive archive, EbonyArchiveFileFlags flags)
+    {
+        Choice = -1;
+        Archive = archive;
+        Flags = flags;
+        Archives = project.Archives
+            .Where(a => a.Type == ModChangeType.Create
+                        && a != archive)
+            .ToList();
+
+        Modal.Open();
+    }
+
+    private void OnSubmit()
+    {
+        if (Choice > -1)
+        {
+            var result = Archives![Choice];
+            var referenceUri = "data://" + result.RelativePath.Replace('\\', '/')
+                .Replace(".earc", ".ebex@");
+
+            if (!Archive!.Instructions.Any(i => i is IAddReferenceBuildInstruction reference
+                                                && reference.Uri == referenceUri))
+            {
+                var instruction = InstructionFactory.Create<IAddReferenceBuildInstruction>();
+                instruction.Uri = referenceUri;
+                instruction.Flags = Flags;
+                Archive.Instructions.Add(instruction);
+            }
+        }
+
+        Modal.Close();
+        ModEditor.OnModChangedAsync();
+    }
+}

@@ -1,0 +1,11 @@
+﻿@using Flagrum.Abstractions.ModManager.Instructions
+@inherits ExperimentalComponentBase
+
+@if (IsClientWhitelisted)
+{
+    if (Row.Instruction is IPackedAssetBuildInstruction packedAsset && packedAsset.FilePath.EndsWith(".ffg"))
+    {
+        <span class="material-icons text-accent1-200 cursor-pointer mr-3"
+              @onclick="() => Export(packedAsset)">download</span>
+    }
+}

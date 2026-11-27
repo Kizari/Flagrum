@@ -9,7 +9,7 @@ using Flagrum.Abstractions.ModManager;
 namespace Flagrum.Application.Features.Shared;
 
 /// <inheritdoc />
-public class FreeService(IProfileService profile) : IPremiumService
+public class StableService(IProfileService profile) : IExperimentalService
 {
     /// <summary>
     /// Known hashes for executables that are compatible with the injected DLL.
@@ -23,9 +23,9 @@ public class FreeService(IProfileService profile) : IPremiumService
     };
 
     /// <summary>
-    /// Free service does not have any premium features, so this will always return <c>null</c>.
+    /// Stable service does not have any experimental features, so this will always return <c>null</c>.
     /// </summary>
-    public Type GetComponentType(PremiumComponentType component) => null;
+    public Type? GetComponentType(ExperimentalComponentType component) => null;
 
     /// <inheritdoc />
     public bool IsClientWhitelisted => false;

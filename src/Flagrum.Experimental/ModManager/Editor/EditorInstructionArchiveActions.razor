@@ -1,0 +1,15 @@
+﻿@using Flagrum.Abstractions.ModManager
+@inherits ExperimentalComponentBase
+
+@if (IsExperimentalUser && Row.Group.Type == ModEditorInstructionGroupType.Archive)
+{
+    <div class="flex-grow"></div>
+    <Button Icon="add" Text=@Localizer["AddFile"] CssClass="mr-3" OnClickAsync="OpenAddFileModal"/>
+    <DropdownButton Icon="link" Text=@Localizer["AddReference"] DropdownWidth="250">
+        <DropdownButtonItem Text="Archive" OnClick="OpenAddAutoloadReferenceModal"/>
+        <DropdownButtonItem Text="HTPK Archive" OnClick="OpenAddReferenceModal"/>
+        <DropdownButtonItem Text="Archive (from this mod)" OnClick="OpenSelfAutoloadReferenceModal"/>
+        <DropdownButtonItem Text="HTPK Archive (from this mod)" OnClick="OpenSelfReferenceModal"/>
+        <DropdownButtonItem Text="Loose File" OnClick="OpenAddLooseFileReferenceModal"/>
+    </DropdownButton>
+}

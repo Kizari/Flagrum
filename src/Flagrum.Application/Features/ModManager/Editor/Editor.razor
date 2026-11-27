@@ -26,7 +26,7 @@
                 @* Header bar *@
                 <div class="box p-6 mb-6 flex flex-row items-center">
                     <h4 class="text-grey-200 flex-grow">@Mod.Name</h4>
-                    <PremiumComponent Type="PremiumComponentType.ProjectActions"/>
+                    <ExperimentalComponent Type="ExperimentalComponentType.ProjectActions"/>
                     <Button Icon="save" Text="@Localizer["Save"]" CssClass="mr-3" OnClick="Save"/>
                     @if (ModManagerService.HasAnyCachedFiles(Mod))
                     {
@@ -40,7 +40,7 @@
                     <h5 class="text-grey-200 flex-grow">@Localizer["BuildList"]</h5>
                     @if (Authentication.IsAuthenticated)
                     {
-                        <PremiumComponent Type="PremiumComponentType.BuildListActions"/>
+                        <ExperimentalComponent Type="ExperimentalComponentType.BuildListActions"/>
                     }
                     else
                     {
@@ -51,7 +51,7 @@
                 </div>
 
                 @* Statistics bar *@
-                <PremiumComponent Type="PremiumComponentType.EditorInstructionCountBar"/>
+                <ExperimentalComponent Type="ExperimentalComponentType.EditorInstructionCountBar"/>
 
                 @* Filter bar *@
                 <div class="box flex flex-row items-center px-4 py-2 border-b border-black">
@@ -86,8 +86,8 @@
 </LoadingView>
 
 <CascadingValue Value="this">
-    <UriSelectModal @ref="Modal" />
-    <PremiumComponent Type="PremiumComponentType.ModEditorModals"/>
+    <UriSelectModal @ref="Modal"/>
+    <ExperimentalComponent Type="ExperimentalComponentType.ModEditorModals"/>
 </CascadingValue>
 
 <AlertModal @ref="Alert"/>

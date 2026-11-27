@@ -1,5 +1,4 @@
 ﻿@page "/settings"
-
 @using System.IO
 @using System.Runtime.InteropServices
 @using Flagrum.Abstractions.Application
@@ -7,7 +6,6 @@
 @using Flagrum.Application.Features.ModManager.Services
 @using Flagrum.Application.Features.Settings.Data
 @using Flagrum.Core.Utilities
-
 @implements ILoadingComponent
 
 @inject IApplication Application
@@ -139,17 +137,17 @@
             }
 
             @* Flagrum+ Panel *@
-            <PremiumComponent Type="PremiumComponentType.PremiumSettingsPanel"/>
+            <ExperimentalComponent Type="ExperimentalComponentType.ExperimentalSettingsPanel"/>
 
             @* Administration Panel *@
-            <PremiumComponent Type="PremiumComponentType.AdministrationPanel"/>
+            <ExperimentalComponent Type="ExperimentalComponentType.AdministrationPanel"/>
 
             @* Fills remaining space to push the following content to the bottom of the page *@
             <div class="flex-grow"></div>
 
             @* Patreon Account Panel *@
             <CascadingValue TValue="ILoadingComponent" Value="this">
-                <PremiumComponent Type="PremiumComponentType.PatreonAccountPanel"/>
+                <ExperimentalComponent Type="ExperimentalComponentType.PatreonAccountPanel"/>
             </CascadingValue>
 
             @* Padding on parent containers won't work for some reason, so this keeps space below the final panel. *@
@@ -183,7 +181,7 @@
 
     public AlertModal Alert { get; set; }
     private PromptModal RestartPrompt { get; set; }
-    private LanguageTable LanguageTable { get; set; } = new();
+    private LanguageTable LanguageTable { get; } = new();
     private RegenerateModal RegenerateModal { get; set; }
     private bool AddressBarToggle { get; set; }
     private bool IsLoading { get; set; }

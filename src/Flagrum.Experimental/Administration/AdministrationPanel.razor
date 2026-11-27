@@ -1,0 +1,13 @@
+﻿@inherits ExperimentalComponentBase
+
+@if (IsAdministrator)
+{
+    <div class="box p-6 mb-6">
+        <div class="row mb-6">
+            <h5 class="text-grey-300 flex-grow">Administration</h5>
+        </div>
+        <div class="row">
+            <Button Text="Manage Gift Tokens" OnClick="ManageGiftTokensClicked"/>
+        </div>
+    </div>
+}

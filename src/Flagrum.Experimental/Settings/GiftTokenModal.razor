@@ -1,0 +1,101 @@
+﻿@using Flagrum.Experimental.Lucent
+@using Flagrum.Experimental.Settings.Data.Gift
+@inject IStringLocalizer<GiftTokenModal> Localizer
+@inject LucentApi Api
+@inject ILogger<GiftTokenModal> Logger
+@inject IConfiguration Configuration
+@inject IAuthenticationService Authentication
+@inject IAlertService Alert
+@inject ComponentStateService ComponentState
+
+<AutosizeModal @ref="Modal">
+    <HeaderView>
+        <span class="text-grey-300 flex-grow">@Localizer["RedeemGiftToken"]</span>
+        <span class="material-icons cursor-pointer" @onclick="() => Modal.Close()">cancel</span>
+    </HeaderView>
+    <BodyView>
+        <EditForm Model="this">
+            <div>
+                <label class="block mb-2" style="min-width: 600px;">@Localizer["GiftTokenPrompt"]</label>
+                <Textbox Size="Textbox.Variant.Stretch" @bind-Value="Token"/>
+                @if (ErrorMessage != null)
+                {
+                    <span class="text-error block mt-2">@ErrorMessage</span>
+                }
+                <Button Text="Redeem" OnClickAsync="Redeem" CssClass="block mt-4"/>
+            </div>
+        </EditForm>
+    </BodyView>
+</AutosizeModal>
+
+@code
+{
+    private string ErrorMessage { get; set; }
+    private AutosizeModal Modal { get; set; }
+    private string Token { get; set; }
+
+    private async Task Redeem()
+    {
+        if (string.IsNullOrWhiteSpace(Token) || !Guid.TryParse(Token.Trim(), out var guid))
+        {
+            ErrorMessage = Localizer["InvalidGiftToken"];
+            StateHasChanged();
+            return;
+        }
+
+        try
+        {
+            var response = await Api.RegisterGiftTokenAsync(guid);
+            switch (response)
+            {
+                case RegisterGiftTokenStatus.InvalidToken:
+                    ErrorMessage = Localizer["InvalidGiftToken"];
+                    StateHasChanged();
+                    break;
+                case RegisterGiftTokenStatus.Expired:
+                    ErrorMessage = "Expired gift token";
+                    StateHasChanged();
+                    break;
+                case RegisterGiftTokenStatus.AlreadyRegistered:
+                    ErrorMessage = Localizer["GiftTokenAlreadyRedeemed"];
+                    StateHasChanged();
+                    break;
+                case RegisterGiftTokenStatus.Success:
+                    Configuration.AuthenticationType = AuthenticationType.GiftToken;
+                    Configuration.GiftToken = guid;
+                    ((AuthenticationService)Authentication).SetAuthenticationStatus(AuthenticationStatus.Gifted);
+                    ComponentState.RefreshLayout();
+                    Modal.Close();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            Alert.Open("Error", "Error",
+                "The Flagrum service could not be reached. Please ensure you have an active internet " +
+                "connection and try again.");
+        }
+        catch (TaskCanceledException)
+        {
+            Alert.Open("Error", "Error",
+                "The connection to the Flagrum service timed out. If you have an active internet connection, " +
+                "the Flagrum service may be down due to heavy traffic or maintenance. If this problem persists, " +
+                "please contact me for assistance.");
+        }
+        catch (HttpResponseException exception)
+        {
+            Logger.LogError(exception, "Error occurred while redeeming gift token");
+            Alert.Open("Error", "Error",
+                "The connection to the Flagrum service was successful, but an unknown error occurred during " +
+                "the redemption process. Please try again. If this issue persists, please contact me for " +
+                "assistance.");
+        }
+    }
+
+    public void Open()
+    {
+        Modal.Open();
+    }
+}

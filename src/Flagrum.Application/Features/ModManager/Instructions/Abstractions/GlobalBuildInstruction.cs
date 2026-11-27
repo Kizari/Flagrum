@@ -8,7 +8,7 @@ public abstract class GlobalBuildInstruction : ModBuildInstruction
 {
     [FactoryInject] protected IProfileService Profile { get; set; }
     [FactoryInject] protected IAuthenticationService Authentication { get; set; }
-    [FactoryInject] protected IPremiumService Premium { get; set; }
+    [FactoryInject] protected IExperimentalService Experimental { get; set; }
 
     [MemoryPackIgnore] public abstract string InstructionGroupName { get; }
 

@@ -19,11 +19,11 @@ public abstract partial class PackedBuildInstruction : ModBuildInstruction, IPac
 {
     [FactoryInject] protected IProfileService Profile { get; set; }
     [FactoryInject] protected IAuthenticationService Authentication { get; set; }
-    [FactoryInject] protected IPremiumService Premium { get; set; }
-    
+    [FactoryInject] protected IExperimentalService Experimental { get; set; }
+
     /// <inheritdoc />
     public override string FilterableName => Uri;
-    
+
     /// <inheritdoc />
     public string Uri { get; set; }
 
@@ -38,12 +38,12 @@ public abstract partial class PackedBuildInstruction : ModBuildInstruction, IPac
 }
 
 /// <summary>
-/// Specialized formatter for <see cref="IPackedBuildInstruction"/>,
+/// Specialized formatter for <see cref="IPackedBuildInstruction" />,
 /// needed to map interfaces back to their packable types.
 /// </summary>
 public class PackedBuildInstructionFormatter : MemoryPackFormatter<IPackedBuildInstruction>
 {
-    public override void Serialize<TBufferWriter>(ref MemoryPackWriter<TBufferWriter> writer, 
+    public override void Serialize<TBufferWriter>(ref MemoryPackWriter<TBufferWriter> writer,
         scoped ref IPackedBuildInstruction value)
     {
         switch (value)
@@ -69,13 +69,14 @@ public class PackedBuildInstructionFormatter : MemoryPackFormatter<IPackedBuildI
                 break;
             case IAddToPackedTextureArrayBuildInstruction:
                 writer.WriteUnionHeader(4);
-                writer.WritePackable(Unsafe.As<IPackedBuildInstruction, AddToPackedTextureArrayBuildInstruction>(ref value));
+                writer.WritePackable(
+                    Unsafe.As<IPackedBuildInstruction, AddToPackedTextureArrayBuildInstruction>(ref value));
                 break;
             default:
                 throw new NotSupportedException($"Instruction type {value.GetType().Name} not supported.");
         }
     }
-    
+
     public override void Deserialize(ref MemoryPackReader reader, scoped ref IPackedBuildInstruction value)
     {
         if (reader.TryReadUnionHeader(out var tag))

@@ -1,0 +1,127 @@
+﻿@page "/patreon/wait"
+@using Flagrum.Experimental.Lucent
+
+@inject IConfiguration Configuration
+@inject IAuthenticationService Authentication
+@inject NavigationManager Navigation
+@inject ILogger<PatreonWait> Logger
+
+<LoadingView IsLoading="IsLoading" Text="Authenticating"
+             CssClass="flex flex-row text-center h-full items-center self-center">
+    <div>
+        <span class="block text-lg mb-4">
+            Patreon has been opened in your external browser to allow you to sign in and link your account.<br/>
+            Please click the button below once instructed by the sign in process.
+        </span>
+        <Button Text="Done" OnClickAsync="OnDoneClickedAsync"/>
+    </div>
+</LoadingView>
+
+<AlertModal @ref="Alert"/>
+
+@code
+{
+    private int _retryAttempts;
+
+    private bool IsLoading { get; set; }
+    private AlertModal Alert { get; set; } = null!;
+
+    private async Task OnDoneClickedAsync()
+    {
+        IsLoading = true;
+        StateHasChanged();
+
+        AuthenticationStatus? status = null;
+
+        try
+        {
+            Configuration.AuthenticationType = AuthenticationType.Patreon;
+            status = await ((AuthenticationService)Authentication).GetAuthenticationStatusAsync();
+        }
+        catch (HttpRequestException)
+        {
+            Alert.Open("Error", "Error",
+                "The Flagrum service could not be reached. Please ensure you have an active internet " +
+                "connection and try again.", null);
+        }
+        catch (TaskCanceledException)
+        {
+            Alert.Open("Error", "Error",
+                "The connection to the Flagrum service timed out. If you have an active internet connection, " +
+                "the Flagrum service may be down due to heavy traffic or maintenance. If this problem persists, " +
+                "please contact me for assistance.", null);
+        }
+        catch (HttpResponseException exception)
+        {
+            Logger.LogError(exception, "Error occurred while verifying authentication status\n" +
+                                       "HTTP Status Code: {StatusCode}\n" +
+                                       "Content: {Content}",
+                exception.Response.StatusCode,
+                await exception.Response.Content.ReadAsStringAsync());
+
+            Alert.Open("Error", "Error",
+                "The connection to the Flagrum service was successful, but an unknown error occurred during " +
+                "the authentication process. Please try again. If this issue persists, please contact me for " +
+                "assistance.", null);
+        }
+        catch (NotSupportedException exception)
+        {
+            Logger.LogError(exception, "Error occurred while verifying authentication status");
+            Alert.Open("Error", "Error",
+                "The Flagrum service responded with an unknown authentication code. " +
+                "Please contact me for assistance.", null);
+        }
+
+        switch (status)
+        {
+            case null:
+                Configuration.AuthenticationType = AuthenticationType.None;
+                break;
+            case AuthenticationStatus.Unauthenticated:
+                Configuration.AuthenticationType = AuthenticationType.None;
+                _retryAttempts++;
+                Alert.Open("Error", "Unauthenticated",
+                    "Your Patreon account was not linked successfully. Most likely " +
+                    "this is due to having not completed the sign in process in the external browser, " +
+                    "or not being a patron of this campaign.",
+                    () =>
+                    {
+                        // Leave this page after 3 attempts to prevent spamming the server
+                        if (_retryAttempts > 3)
+                        {
+                            Navigation.NavigateTo("/settings");
+                        }
+                    });
+                break;
+            case AuthenticationStatus.Patron:
+                Navigation.NavigateTo("/settings");
+                break;
+            case AuthenticationStatus.PatronTierTooLow:
+            case AuthenticationStatus.PatronNoTier:
+                Configuration.AuthenticationType = AuthenticationType.None;
+                Alert.Open("Information", "Information",
+                    "Thank you for your interest in Flagrum+. Unfortunately, Flagrum+ is only " +
+                    "available to paid patrons. Please subscribe to one of the paid tiers " +
+                    "if you wish to continue, then try again shortly after.",
+                    () => Navigation.NavigateTo("/settings"));
+                break;
+            case AuthenticationStatus.Errored:
+                Configuration.AuthenticationType = AuthenticationType.None;
+                Alert.Open("Error", "Error",
+                    "Your Patreon account was linked successfully, but something went wrong " +
+                    "authenticating your service. Please try again. If this problem " +
+                    "persists, please contact me for assistance.",
+                    null); // Stay on this page so they can try again if needed
+                break;
+            case AuthenticationStatus.Gifted:
+            case AuthenticationStatus.GiftTokenExpired:
+            default:
+                Configuration.AuthenticationType = AuthenticationType.None;
+                throw new ArgumentOutOfRangeException(nameof(status), status,
+                    "This status should not be possible from the Patreon wait page.");
+        }
+
+        IsLoading = false;
+        StateHasChanged();
+    }
+}

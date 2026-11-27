@@ -1,0 +1,9 @@
+﻿@inherits ExperimentalComponentBase
+
+@if (IsClientWhitelisted)
+{
+    <DropdownButton Icon="more_vert" Text="More" CssClass="mr-3" DropdownWidth="200">
+        <DropdownButtonItem Text="Open Project Folder" OnClick="OpenProjectFolder"/>
+        <DropdownButtonItem Text="Copy Files to Directory..." OnClick="CopyProjectFiles"/>
+    </DropdownButton>
+}

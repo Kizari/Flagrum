@@ -1,0 +1,33 @@
+﻿<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="LinkPatreonAccount" xml:space="preserve">
+        <value>リンク パトロンアカウント</value>
+    </data>
+    <data name="NotPatron" xml:space="preserve">
+        <value>現在、パトロンになっていない</value>
+    </data>
+    <data name="PatreonNotLinked" xml:space="preserve">
+        <value>Patreonアカウントはリンクされていません</value>
+    </data>
+    <data name="Status" xml:space="preserve">
+        <value>ステータス</value>
+    </data>
+    <data name="UnlinkPatreonAccount" xml:space="preserve">
+        <value>パトロンアカウントの解除</value>
+    </data>
+</root>

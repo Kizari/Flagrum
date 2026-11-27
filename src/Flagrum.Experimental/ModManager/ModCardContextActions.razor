@@ -1,0 +1,13 @@
+﻿@using BlazorContextMenu
+@inherits ExperimentalComponentBase
+
+@if (IsClientWhitelisted)
+{
+    <Item OnClick="CloneMod"
+          OverrideDefaultCssClass="text-grey-200 text-sm p-3 hover:bg-grey-600 cursor-pointer transition-colors">
+        <div class="row">
+            <span class="material-icons mr-3" style="font-size: 0.9rem">content_copy</span>
+            <span>Clone Mod</span>
+        </div>
+    </Item>
+}

@@ -1,0 +1,28 @@
+﻿@using Flagrum.Abstractions.Archive
+@inherits ExperimentalComponentBase
+
+@if (IsExperimentalUser)
+{
+    <DropdownButton Icon="folder_zip" Text="New Archive" CssClass="mr-3">
+        <DropdownButtonItem Text="Script Archive"
+                            OnClick="async () => await OpenNewArchiveModal(EbonyArchiveFlags.None)"/>
+        <DropdownButtonItem Text="Data Archive"
+                            OnClick="async () => await OpenNewArchiveModal(EbonyArchiveFlags.HasLooseData)"/>
+    </DropdownButton>
+    <DropdownButton Icon="videogame_asset" Text="Existing Asset" CssClass="mr-3">
+        <DropdownButtonItem Text="Replace" OnClick="OnReplaceClicked"/>
+        <DropdownButtonItem Text="Remove" OnClick="OnRemoveClicked"/>
+    </DropdownButton>
+    <Button Icon="file_open" Text="Add Loose File" OnClickAsync="OpenLooseFileModal"/>
+}
+
+@if (IsClientWhitelisted)
+{
+    <DropdownButton Icon="star" Text="Special" DropdownWidth="200" CssClass="ml-3">
+        <DropdownButtonItem Text="Replace Loose File" OnClick="OpenLooseFileModal"/>
+        <DropdownButtonItem Text="Enable DLL Hook Feature" OnClick="OnHookFeatureClicked"/>
+        <DropdownButtonItem Text="Add to Texture Array" OnClick="OpenTextureArrayReplaceModal"/>
+    </DropdownButton>
+
+    <EnableHookFeatureModal @ref="HookModal" OnFeatureSet="AddHookFeature"/>
+}

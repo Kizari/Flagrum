@@ -1,0 +1,59 @@
+﻿@using Flagrum.Abstractions.ModManager.Instructions
+@using Flagrum.Abstractions.ModManager.Project
+@inherits ExperimentalComponentBase
+
+@if (IsExperimentalUser)
+{
+    <div class="box flex flex-row items-center px-6 py-3 border-b border-black">
+        @{
+            var total = Editor.Mod.Instructions.Count + Editor.Mod.Archives
+                .Sum(a => a.Instructions.Count);
+            var archives = Editor.Mod.Archives.Count;
+            var newArchives = Editor.Mod.Archives.Count(e => e.Type == ModChangeType.Create);
+            var modifiedArchives = Editor.Mod.Archives.Count(e => e.Type == ModChangeType.Change);
+            var newFiles = Editor.Mod.Archives.Sum(e => e.Instructions
+                               .Count(f => f is IAddPackedFileBuildInstruction))
+                           + Editor.Mod.Instructions.Count(i => i is IAddLooseFileBuildInstruction);
+            var modifiedFiles = Editor.Mod.Archives.Sum(e => e.Instructions
+                .Count(f => f is IReplacePackedFileBuildInstruction)) + Editor.Mod.Instructions
+                .Count(i => i is IReplaceLooseFileBuildInstruction);
+            var removedFiles = Editor.Mod.Archives.Sum(e => e.Instructions
+                .Count(f => f is IRemovePackedFileBuildInstruction));
+            var newReferences = Editor.Mod.Archives.Sum(e => e.Instructions
+                .Count(f => f is IAddReferenceBuildInstruction));
+        }
+
+        <span class="mr-10">Total Instructions: <strong>@total</strong></span>
+        <span class="mr-10">Total Archives: <strong>@archives</strong></span>
+
+        @if (newArchives > 0)
+        {
+            <span class="mr-10">New Archives: <strong>@newArchives</strong></span>
+        }
+
+        @if (modifiedArchives > 0)
+        {
+            <span class="mr-10">Modified Archives: <strong>@modifiedArchives</strong></span>
+        }
+
+        @if (newFiles > 0)
+        {
+            <span class="mr-10">New Files: <strong>@newFiles</strong></span>
+        }
+
+        @if (modifiedFiles > 0)
+        {
+            <span class="mr-10">Modified Files: <strong>@modifiedFiles</strong></span>
+        }
+
+        @if (removedFiles > 0)
+        {
+            <span class="mr-10">Removed Files: <strong>@removedFiles</strong></span>
+        }
+
+        @if (newReferences > 0)
+        {
+            <span>New References: <strong>@newReferences</strong></span>
+        }
+    </div>
+}

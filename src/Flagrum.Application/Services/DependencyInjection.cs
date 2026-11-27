@@ -7,9 +7,9 @@ using Flagrum.Application.Features.ModManager.Services;
 using Flagrum.Application.Features.Settings.Data;
 using Flagrum.Application.Features.WorkshopMods.Services;
 using Flagrum.Application.Persistence;
-using Flagrum.Application.Utilities;
 using Flagrum.Components;
 using Flagrum.Core.Archive;
+using Flagrum.Experimental.Architecture;
 using MemoryPack;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -55,6 +55,7 @@ public static class DependencyInjection
             .AddBlazorContextMenu()
             .AddScoped<LegacyModManagerServiceBase, LegacyFFXVModManager>()
             .AddFlagrumApplication()
+            .AddFlagrumExperimental()
             .AddSingleton<ModManagerServiceBase>(provider =>
             {
                 var profile = provider.GetRequiredService<IProfileService>();
@@ -64,9 +65,6 @@ public static class DependencyInjection
             })
             .AddScoped<INavigationManager>(provider => new NavigationManagerWrapper(
                 provider.GetRequiredService<NavigationManager>()));
-
-        // Register premium services
-        PremiumHelper.Instance.AddServices(services);
 
         return services;
     }

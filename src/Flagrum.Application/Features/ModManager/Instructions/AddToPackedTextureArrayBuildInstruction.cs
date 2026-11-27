@@ -17,7 +17,7 @@ namespace Flagrum.Application.Features.ModManager.Instructions;
 public partial class AddToPackedTextureArrayBuildInstruction
     : PackedAssetBuildInstruction, IAddToPackedTextureArrayBuildInstruction
 {
-    public override bool ShouldShowInBuildList => Premium.IsClientWhitelisted;
+    public override bool ShouldShowInBuildList => Experimental.IsClientWhitelisted;
 
     public override void Apply(IFlagrumProject mod, IEbonyArchive archive, IFlagrumProjectArchive projectArchive)
     {

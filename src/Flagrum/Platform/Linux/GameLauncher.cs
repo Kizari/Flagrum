@@ -18,7 +18,7 @@ namespace Flagrum.Platform.Linux;
 [RegisterSingleton<IGameLauncher>]
 public partial class GameLauncher(
     IProfileService profile,
-    IPremiumService premium,
+    IExperimentalService experimental,
     ModManagerServiceBase modManager,
     LaunchConfiguration launchConfig) : IGameLauncher
 {
@@ -34,12 +34,12 @@ public partial class GameLauncher(
         }
 
         // Ensure the executable is supported
-        var type = premium.GetGameExecutableType();
+        var type = experimental.GetGameExecutableType();
         if (type == GameExecutableType.Unknown)
         {
             return GameLaunchResult.UnsupportedExecutable;
         }
-        
+
         // Validate launch configuration if applicable
         if (command == null)
         {
@@ -55,7 +55,7 @@ public partial class GameLauncher(
         StartWindowsLauncherViaProton(configuration, command == null
             ? launchConfig.LaunchCommand!
             : AlterSteamCommand(command));
-        
+
         return GameLaunchResult.Success;
     }
 
@@ -73,7 +73,7 @@ public partial class GameLauncher(
         {
             dllPath = Path.Combine(IOHelper.GetExecutingDirectory(),
                 "runtimes", "win-x64", "native", HookDllName);
-            
+
             if (!File.Exists(dllPath))
             {
                 throw new FileNotFoundException("Could not find mod loader.");

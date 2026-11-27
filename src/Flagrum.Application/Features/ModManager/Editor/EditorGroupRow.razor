@@ -1,5 +1,5 @@
 ﻿@using Flagrum.Abstractions.ModManager
-@implements IModEditorGroupRow
+@implements Flagrum.Abstractions.ModManager.IModEditorGroupRow
 @inject IProfileService Profile
 @inject IStringLocalizer<Editor> Localizer
 @inject IApplication Application
@@ -23,7 +23,7 @@
                 open_in_new
             </span>
         }
-        <PremiumComponent Type="PremiumComponentType.EditorInstructionArchiveActions"/>
+        <ExperimentalComponent Type="ExperimentalComponentType.EditorInstructionArchiveActions"/>
     </div>
 </CascadingValue>
 

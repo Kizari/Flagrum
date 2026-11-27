@@ -1,0 +1,19 @@
+﻿@inject IExperimentalService ExperimentalService
+
+@if (_type != null)
+{
+    <DynamicComponent Type="_type" Parameters="Parameters"/>
+}
+
+@code
+{
+    private Type? _type;
+
+    [Parameter] public ExperimentalComponentType Type { get; set; }
+    [Parameter] public IDictionary<string, object>? Parameters { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _type = ExperimentalService.GetComponentType(Type);
+    }
+}

@@ -1,0 +1,37 @@
+﻿@using Flagrum.Abstractions.ModManager.Instructions
+<AutosizeModal @ref="Modal">
+    <HeaderView>
+        <span class="text-grey-300 flex-grow">Add DLL Hook Feature</span>
+        <span class="material-icons cursor-pointer" @onclick="() => Modal.Close()">cancel</span>
+    </HeaderView>
+    <BodyView>
+        <EditForm Model="this" OnValidSubmit="OnSubmit">
+            <div>
+                <label class="block mb-2" style="min-width: 600px;">Select the hook feature</label>
+                <EnumSelect TEnum="FlagrumHookFeature" @bind-Value="Feature"/>
+                <Button Type="submit" Text="Submit" CssClass="block mt-4"/>
+            </div>
+        </EditForm>
+    </BodyView>
+</AutosizeModal>
+
+@code
+{
+    [Parameter]
+    public required Func<FlagrumHookFeature, Task> OnFeatureSet { get; set; }
+
+    private AutosizeModal Modal { get; set; } = null!;
+
+    private FlagrumHookFeature Feature { get; set; }
+
+    public void Open()
+    {
+        Modal.Open();
+    }
+
+    private async Task OnSubmit()
+    {
+        Modal.Close();
+        await OnFeatureSet(Feature);
+    }
+}

@@ -33,6 +33,7 @@
         <ProjectReference Include="..\..\tools\Flagrum.Generators\Flagrum.Generators.csproj"
                           OutputItemType="Analyzer"
                           ReferenceOutputAssembly="false"/>
+        <ProjectReference Include="..\Flagrum.Experimental\Flagrum.Experimental.csproj"/>
     </ItemGroup>
 
     <ItemGroup>

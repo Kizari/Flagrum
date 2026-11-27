@@ -1,0 +1,124 @@
+﻿@page "/gift-tokens"
+@using Flagrum.Experimental.Lucent
+@using Flagrum.Experimental.Settings.Data.Gift
+@inherits ExperimentalComponentBase
+
+@inject LucentApi Api
+
+@if (IsAdministrator)
+{
+    <div class="p-6 h-full">
+        <h4 class="mb-4 text-grey-300">Gift Token Generator</h4>
+        <div class="flex flex-row mb-4">
+            <input type="text" class="input w-[200px] bg-slate-850" placeholder="Note" @bind="Note"/>
+            <input type="number" class="input w-[100px] bg-slate-850 ml-4" @bind="Value" @bind:event="oninput"/>
+            <select @bind="AddType" class="input w-[150px] bg-slate-850 ml-2 mr-4">
+                <option value="0">Days</option>
+                <option value="1">Weeks</option>
+                <option value="2">Months</option>
+                <option value="3">Years</option>
+            </select>
+            <div class="flex flex-row flex-wrap">
+                @foreach (var accessType in Enum.GetValues<GiftTokenAccessFlags>().Except([GiftTokenAccessFlags.None]))
+                {
+                    <Checkbox IsChecked="Access.HasFlag(accessType)"
+                              OnChange="state => SetFlag(accessType, state)"/>
+                    <span class="block ml-2 mr-4">@accessType</span>
+                }
+            </div>
+            <Button Text="Generate" OnClickAsync="Generate"/>
+        </div>
+        <table class="mt-6 w-full text-left">
+            <thead>
+            <tr>
+                <th>Note</th>
+                <th>Access</th>
+                <th>Token</th>
+                <th>Client ID</th>
+                <th>Duration</th>
+                <th>Expiry</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var record in Tokens)
+            {
+                <tr>
+                    <td>@(record.Note ?? "—")</td>
+                    <td>@(string.Join(", ", AccessMap.Where(kvp => record.Access.HasFlag(kvp.Key)).Select(kvp => kvp.Value)))</td>
+                    <td>@record.Token</td>
+                    <td>@(record.ClientId?.ToString() ?? "—")</td>
+                    <td>@record.DurationDays</td>
+                    <td>@(record.ExpiryUtc?.ToString("d MMMM yyyy h:mm:tt") ?? "—")</td>
+                    <td>
+                        <Button Text="Delete" OnClickAsync="() => Delete(record)"/>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code
+{
+    private int Value { get; set; }
+    private int AddType { get; set; }
+    private string? Note { get; set; }
+    private GiftTokenAccessFlags Access { get; set; }
+    private List<GiftTokenRecord> Tokens { get; set; } = [];
+
+    private Dictionary<GiftTokenAccessFlags, string> AccessMap { get; } = new()
+    {
+        {GiftTokenAccessFlags.Lucent, "Lucent"},
+        {GiftTokenAccessFlags.Flagrum, "Flagrum"}
+    };
+
+    private int DurationDays => AddType switch
+    {
+        0 => Value,
+        1 => Value * 7,
+        2 => Value * 30,
+        3 => Value * 365,
+        _ => throw new ArgumentOutOfRangeException()
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        Tokens = await Api.GetAllGiftTokens() ?? [];
+    }
+
+    private void SetFlag(GiftTokenAccessFlags flag, bool state)
+    {
+        if (state)
+        {
+            Access |= flag;
+        }
+        else
+        {
+            Access &= ~flag;
+        }
+    }
+
+    private async Task Generate()
+    {
+        var result = await Api.CreateGiftToken(DurationDays, Note!, Access);
+        Tokens.Add(new GiftTokenRecord
+        {
+            Token = result,
+            DurationDays = DurationDays,
+            Note = Note!,
+            ClientId = null,
+            Access = Access
+        });
+
+        StateHasChanged();
+    }
+
+    private async Task Delete(GiftTokenRecord record)
+    {
+        await Api.DeleteGiftToken(record.Token);
+        Tokens.Remove(record);
+        StateHasChanged();
+    }
+}

@@ -1,0 +1,8 @@
+﻿@inherits ExperimentalComponentBase
+
+@if (IsClientWhitelisted)
+{
+    <Button Icon="bug_report" IsLarge="true" CssClass="ml-2"
+            BgColor="bg-green-700" BgHover="bg-green-500"
+            OnClickAsync="LaunchDebugAsync"/>
+}

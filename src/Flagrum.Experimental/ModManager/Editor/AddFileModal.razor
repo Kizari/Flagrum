@@ -1,0 +1,53 @@
+﻿@inject IStringLocalizer<EditorInstructionArchiveActions> Localizer
+
+<AutosizeModal @ref="Modal">
+    <HeaderView>
+        <span class="text-grey-300 flex-grow">@(IsReference ? Localizer["AddReference"] : Localizer["AddFile"])</span>
+        <span class="material-icons cursor-pointer" @onclick="() => Modal.Close()">cancel</span>
+    </HeaderView>
+    <BodyView>
+        <EditForm Model="Model" OnValidSubmit="OnSubmit">
+            <DataAnnotationsValidator/>
+            <div>
+                <label class="block mb-2" style="min-width: 600px;">Enter the URI you wish to associate with the
+                    file</label>
+                <Textbox Size="Textbox.Variant.Stretch" @bind-Value="Model.Uri"/>
+                <ValidationMessage For="() => Model.Uri"/>
+                <Button Type="submit" Text="Next" CssClass="block mt-4"/>
+            </div>
+        </EditForm>
+    </BodyView>
+</AutosizeModal>
+
+@code
+{
+    private Func<string, Task>? _onUriSet;
+
+    private AutosizeModal Modal { get; set; } = null!;
+    private AddFileViewModel Model { get; set; } = new();
+    private bool IsReference { get; set; }
+
+    /// <summary>
+    /// Opens the add file modal.
+    /// </summary>
+    /// <param name="isReference">
+    /// Whether the modal is being opened to select a file to reference rather than a file to add.
+    /// </param>
+    /// <param name="onUriSet">
+    /// Action to execute against the URI that the user selects by picking a file from the modal.
+    /// </param>
+    public void Open(bool isReference, Func<string, Task> onUriSet)
+    {
+        _onUriSet = onUriSet;
+        IsReference = isReference;
+        Model = new AddFileViewModel();
+        Modal.Open();
+    }
+
+    private async Task OnSubmit()
+    {
+        Modal.Close();
+        await _onUriSet!(Model.Uri!.Trim().ToLower());
+        _onUriSet = null;
+    }
+}

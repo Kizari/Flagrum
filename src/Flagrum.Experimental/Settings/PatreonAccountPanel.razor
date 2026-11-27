@@ -1,0 +1,37 @@
+﻿<div class="box p-6">
+    <div class="row">
+        <span class="mr-4 material-icons select-none"
+              @onclick="OnGiftTokenClicked"
+              style="color: @(Authentication.IsAuthenticated ? "#00ff00" : "#ff0000")">
+            radio_button_checked
+        </span>
+        <h5 class="text-grey-200 font-bold">Exclusive Patreon Features</h5>
+        <div class="flex-grow ml-10">
+            <strong>@Localizer["Status"]:&nbsp;</strong>
+            @if (Authentication.IsAuthenticated)
+            {
+                <span>Patreon account is linked and active</span>
+            }
+            else
+            {
+                <span>@Localizer["PatreonNotLinked"]</span>
+            }
+        </div>
+        @if (((AuthenticationService)Authentication).IsPatron)
+        {
+            <Button Icon="link_off" Text="@Localizer["UnlinkPatreonAccount"]" OnClick="ConfirmUnlinkPatreonAccount"/>
+        }
+        else
+        {
+            <Button Icon="link" Text="@Localizer["LinkPatreonAccount"]" OnClick="LinkPatreonAccount"/>
+        }
+    </div>
+</div>
+
+<PromptModal @ref="PatreonPrompt"
+             Title="Warning"
+             Heading="Are you sure?"
+             Subtext="If you currently have Flagrum+, unlinking your Patreon account will remove these extra features."
+             OnYesAsync="UnlinkPatreon"/>
+
+<GiftTokenModal @ref="GiftTokenModal"/>

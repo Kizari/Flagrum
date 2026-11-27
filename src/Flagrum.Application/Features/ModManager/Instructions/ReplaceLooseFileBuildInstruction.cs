@@ -10,7 +10,7 @@ namespace Flagrum.Application.Features.ModManager.Instructions;
 public partial class ReplaceLooseFileBuildInstruction : LooseAssetBuildInstruction, IReplaceLooseFileBuildInstruction
 {
     public override string InstructionGroupName => ModEditorInstructionGroup.LooseFiles;
-    public override bool ShouldShowInBuildList => Premium.IsClientWhitelisted;
+    public override bool ShouldShowInBuildList => Experimental.IsClientWhitelisted;
     public override string FilterableName => RelativePath;
 
     public override void Apply()

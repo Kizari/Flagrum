@@ -8,7 +8,7 @@ public partial interface IProfile
     string GamePath { get; set; }
     string BinmodListPath { get; set; }
     Version LastSeenVersion { get; set; }
-    string GameExeHash { get; set; }
+    string? GameExeHash { get; set; }
     long GameExeHashTime { get; set; }
     bool HasUpgradedToSteppedMigrations { get; set; }
     void SetConfiguration(IConfiguration configuration);

@@ -1,7 +1,7 @@
 ﻿using Flagrum.Abstractions.ModManager.Instructions;
-using Flagrum.Core.Utilities.Extensions;
 using Flagrum.Application.Features.ModManager.Editor;
 using Flagrum.Application.Features.ModManager.Instructions.Abstractions;
+using Flagrum.Core.Utilities.Extensions;
 using MemoryPack;
 
 namespace Flagrum.Application.Features.ModManager.Instructions;
@@ -13,7 +13,7 @@ namespace Flagrum.Application.Features.ModManager.Instructions;
 public partial class EnableHookFeatureBuildInstruction : GlobalBuildInstruction, IEnableHookFeatureBuildInstruction
 {
     public override string InstructionGroupName => ModEditorInstructionGroup.HookFeatures;
-    public override bool ShouldShowInBuildList => Premium.IsClientWhitelisted;
+    public override bool ShouldShowInBuildList => Experimental.IsClientWhitelisted;
     public override string FilterableName => Feature.ToString().SpacePascalCase();
 
     /// <inheritdoc />
